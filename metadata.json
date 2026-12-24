@@ -1,0 +1,7 @@
+{
+  "name": "DWH-System-V3",
+  "description": "Imported from GitHub: stackdev123/DWH-System-V2.2",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
