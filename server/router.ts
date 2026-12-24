@@ -675,5 +675,11 @@ export function createApiRouter() {
 
   router.use('/plants/:plantCode', plantRouter);
 
+  router.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    const status = Number(err?.status || err?.statusCode) || 500;
+    const message = err?.message || 'Terjadi kesalahan internal server.';
+    res.status(status).json({ error: message, code: err?.code || 'INTERNAL_ERROR' });
+  });
+
   return router;
 }

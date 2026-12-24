@@ -66,6 +66,7 @@ export async function apiFetch<T = any>(
   });
 
   let data: any = null;
+  let textSnippet = '';
   const contentType = response.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
     try {
@@ -73,11 +74,18 @@ export async function apiFetch<T = any>(
     } catch {
       data = null;
     }
+  } else if (!response.ok) {
+    try {
+      const raw = await response.text();
+      textSnippet = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+    } catch {
+      textSnippet = '';
+    }
   }
 
   if (!response.ok) {
     const code = data?.code || `HTTP_${response.status}`;
-    const message = data?.error || `Permintaan gagal (${response.status})`;
+    const message = data?.error || (textSnippet ? `Permintaan gagal (${response.status}): ${textSnippet}` : `Permintaan gagal (${response.status})`);
     if (!suppressAuthEvents) {
       if (response.status === 401) {
         emitAuthEvent({ type: 'UNAUTHORIZED', message });
